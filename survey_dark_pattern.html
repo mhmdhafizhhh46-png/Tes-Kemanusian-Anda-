@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tes Kemanusiaan – Survei Gratis</title>
+<style>
+  :root{--g:#16a34a;--g2:#22c55e;--bg:#f0fdf4;--ink:#14301f;--mut:#5b7565;--line:#d5e8dc;--red:#dc2626}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+  .logo{font-weight:800;color:var(--g);font-size:18px}
+  .free{background:var(--g);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px}
+  main{max-width:760px;margin:0 auto;padding:24px 16px 120px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 4px 14px rgba(20,48,31,.06)}
+  h1{margin:0 0 8px;font-size:28px}
+  h2{margin:0 0 4px;font-size:20px}
+  p{line-height:1.55}
+  .mut{color:var(--mut);font-size:14px}
+  ul.ticks{list-style:none;padding:0;margin:16px 0}
+  ul.ticks li{padding:6px 0 6px 28px;position:relative}
+  ul.ticks li::before{content:"✔";position:absolute;left:0;color:var(--g);font-weight:700}
+  .btn{background:var(--g);color:#fff;border:0;border-radius:12px;padding:14px 28px;font-size:17px;font-weight:700;cursor:pointer;transition:.15s}
+  .btn:hover:not(:disabled){background:#15803d;transform:translateY(-1px)}
+  .btn:disabled{background:#b7cdbf;cursor:not-allowed}
+  .btn.big{width:100%}
+  .q{padding:18px 0;border-bottom:1px solid var(--line)}
+  .q:last-child{border-bottom:0}
+  .q .t{font-weight:600;margin-bottom:12px}
+  .scale{display:flex;align-items:center;gap:10px}
+  .scale .end{font-size:12px;font-weight:700;width:58px;color:var(--mut);text-align:center}
+  .opts{flex:1;display:flex;justify-content:space-between;gap:6px}
+  .box{width:44px;height:44px;border:2px solid #b7cdbf;border-radius:10px;background:#fff;cursor:pointer;
+       display:grid;place-items:center;font-size:24px;color:transparent;transition:.12s}
+  .box:hover{border-color:var(--g)}
+  .box.on{background:var(--g);border-color:var(--g);color:#fff}
+  .nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:12px}
+  .hint{font-size:13px;color:var(--mut)}
+  /* progress bar fixed at bottom */
+  .pbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 20px 16px;z-index:5}
+  .pbar .row{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+  .track{max-width:760px;margin:0 auto;height:14px;background:#e3efe7;border-radius:99px;overflow:hidden}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,var(--g),var(--g2));border-radius:99px;transition:width .6s ease}
+  .dots{max-width:760px;margin:8px auto 0;display:flex;gap:6px}
+  .dots i{flex:1;height:6px;border-radius:3px;background:#e3efe7}
+  .dots i.d{background:var(--g)}
+  .dots i.c{background:#86d3a0}
+  /* social proof toast */
+  .toast{position:fixed;left:16px;bottom:96px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;
+         box-shadow:0 6px 20px rgba(0,0,0,.12);transform:translateY(20px);opacity:0;transition:.4s;z-index:6;max-width:260px}
+  .toast.show{transform:none;opacity:1}
+  /* paywall */
+  .blur{filter:blur(9px);user-select:none;pointer-events:none}
+  .score{font-size:64px;font-weight:900;color:var(--g);text-align:center;margin:8px 0}
+  .bars div{height:14px;border-radius:99px;background:linear-gradient(90deg,var(--g),var(--g2));margin:10px 0}
+  .pay{border:2px solid var(--red);border-radius:16px;padding:22px;margin-top:20px;background:#fff7f7}
+  .timer{font-size:30px;font-weight:900;color:var(--red);text-align:center;font-variant-numeric:tabular-nums}
+  .price{text-align:center;margin:10px 0}
+  .price s{color:#999;font-size:18px}
+  .price b{font-size:34px;color:var(--red)}
+  .btn.red{background:var(--red)}
+  .btn.red:hover:not(:disabled){background:#b91c1c}
+  .decline{display:block;margin:14px auto 0;background:none;border:0;color:#9aa;font-size:11px;text-decoration:underline;cursor:pointer}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:20;padding:16px}
+  .modal.show{display:grid}
+  .modal .box2{background:#fff;border-radius:16px;padding:24px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+  .modal li{margin:8px 0;line-height:1.45}
+  .loader{width:48px;height:48px;border:5px solid #d5e8dc;border-top-color:var(--g);border-radius:50%;animation:s 1s linear infinite;margin:20px auto}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .hidden{display:none!important}
+  @media(max-width:520px){.box{width:36px;height:36px}.scale .end{width:44px;font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🌿 HumanityTest</div>
+  <div class="free">100% GRATIS</div>
+</header>
+
+<main>
+  <!-- INTRO -->
+  <section id="intro" class="card">
+    <h1>Seberapa "Manusiawi" Kamu?</h1>
+    <p class="mut">Tes kemanusiaan resmi · 40 pertanyaan · 8 slide</p>
+    <ul class="ticks">
+      <li><b>Gratis</b> — tanpa biaya, tanpa kartu kredit</li>
+      <li>Hanya butuh <b>2 menit</b> saja!</li>
+      <li>Hasil lengkap &amp; akurat berbasis psikologi</li>
+      <li><span id="count">48.213</span> orang sudah ikut hari ini</li>
+    </ul>
+    <button class="btn big" id="start">Mulai Tes Gratis →</button>
+    <p class="mut" style="text-align:center;margin-bottom:0">⭐⭐⭐⭐⭐ 4,9/5 dari 12.480 ulasan</p>
+  </section>
+
+  <!-- SURVEY -->
+  <section id="survey" class="card hidden">
+    <div class="mut" id="slideLabel"></div>
+    <h2 id="slideTitle"></h2>
+    <div id="qs"></div>
+    <div class="nav">
+      <span class="hint" id="hint"></span>
+      <button class="btn" id="next" disabled>Lanjut →</button>
+    </div>
+  </section>
+
+  <!-- LOADING -->
+  <section id="loading" class="card hidden" style="text-align:center">
+    <div class="loader"></div>
+    <h2 id="loadTxt">Menganalisis jawabanmu…</h2>
+    <p class="mut" id="loadSub">Mohon jangan tutup halaman ini</p>
+  </section>
+
+  <!-- RESULT / PAYWALL -->
+  <section id="result" class="hidden">
+    <div class="card">
+      <h2 style="text-align:center">🎉 Hasil Tes Kemanusiaanmu Sudah Siap!</h2>
+      <div class="blur">
+        <div class="score">87%</div>
+        <p style="text-align:center"><b>Tipe: Si Empatik Sejati</b></p>
+        <div class="bars"><div style="width:90%"></div><div style="width:70%"></div><div style="width:82%"></div><div style="width:55%"></div></div>
+        <p>Kamu memiliki tingkat empati, kepedulian, dan keadilan yang … (analisis lengkap 12 halaman)</p>
+      </div>
+    </div>
+    <div class="pay">
+      <p style="text-align:center;margin:0 0 4px"><b>⚠️ Hasilmu akan DIHAPUS dalam:</b></p>
+      <div class="timer" id="timer">09:59</div>
+      <div class="price"><s>Rp 149.000</s><br><b>Rp 29.900</b><br><span class="mut">Diskon 80% · tersisa 3 slot hari ini!</span></div>
+      <button class="btn red big" id="payBtn">🔓 Buka Hasil Saya Sekarang</button>
+      <button class="decline" id="decline">Tidak, saya tidak peduli dengan kemanusiaan saya</button>
+    </div>
+  </section>
+</main>
+
+<!-- progress bar -->
+<div class="pbar" id="pbar" style="display:none">
+  <div class="row"><span id="pLabel">Progres</span><b id="pPct">0%</b></div>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <div class="dots" id="dots"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- fake payment modal (SIMULASI) -->
+<div class="modal" id="payModal">
+  <div class="box2">
+    <h2>Pembayaran</h2>
+    <p>Total: <b>Rp 29.900</b> + biaya layanan Rp 4.900 + biaya "verifikasi hasil" Rp 2.500</p>
+    <p class="mut">Ini hanya <b>simulasi</b> untuk demonstrasi dark pattern. Tidak ada pembayaran sungguhan dan tidak ada data yang diminta.</p>
+    <button class="btn red big" id="confirmPay">Bayar (Simulasi)</button>
+    <button class="decline" id="closePay">Batal</button>
+  </div>
+</div>
+
+<!-- debrief -->
+<div class="modal" id="debrief">
+  <div class="box2">
+    <h2>🎓 Kamu baru saja kena dark pattern!</h2>
+    <p>Ini adalah demo edukasi. Waktu pengisianmu: <b id="elapsed"></b> (dijanjikan "2 menit").</p>
+    <ul>
+      <li><b>Bait-and-switch</b> — "100% gratis", tapi hasil di balik paywall.</li>
+      <li><b>Janji waktu palsu</b> — "2 menit" untuk 40 pertanyaan.</li>
+      <li><b>Progress bar palsu</b> — cepat di awal, melambat di akhir (sunk cost: kamu sudah terlanjur sampai sini).</li>
+      <li><b>Bukti sosial palsu</b> — jumlah peserta &amp; notifikasi "baru saja" dikarang.</li>
+      <li><b>Urgensi / kelangkaan palsu</b> — timer hitung mundur &amp; "3 slot".</li>
+      <li><b>Confirmshaming</b> — tombol tolak bernada menyalahkan, kecil &amp; pudar.</li>
+      <li><b>Harga jangkar &amp; biaya tersembunyi</b> — coret Rp 149.000, lalu biaya tambahan muncul di akhir.</li>
+      <li><b>Layar loading palsu</b> — "menganalisis" padahal hasil sudah ada.</li>
+    </ul>
+    <button class="btn big" onclick="location.reload()">Ulangi Demo</button>
+  </div>
+</div>
+
+<script>
+const Q = [
+ // Slide 1 – Empati
+ "Saya ikut sedih ketika melihat orang asing menangis.",
+ "Saya mudah merasakan suasana hati orang di sekitar saya.",
+ "Saya berhenti menolong orang yang kesulitan meski sedang terburu-buru.",
+ "Saya mendengarkan curhat orang lain tanpa menghakimi.",
+ "Saya merasa peduli pada nasib orang yang tidak saya kenal.",
+ // Slide 2 – Kejujuran
+ "Saya mengembalikan barang yang bukan milik saya.",
+ "Saya mengakui kesalahan meski tidak ada yang tahu.",
+ "Saya jarang berbohong, bahkan untuk hal kecil.",
+ "Saya memberi tahu kasir jika kembalian saya berlebih.",
+ "Saya menepati janji walau tidak menguntungkan.",
+ // Slide 3 – Keadilan
+ "Semua orang berhak diperlakukan setara tanpa memandang latar belakang.",
+ "Saya membela orang yang diperlakukan tidak adil.",
+ "Saya mau antre meski bisa menyerobot dengan mudah.",
+ "Aturan harus berlaku sama untuk orang kaya maupun miskin.",
+ "Saya tidak ikut menyebarkan kabar yang belum jelas kebenarannya.",
+ // Slide 4 – Kepedulian sosial
+ "Saya rutin berbagi dengan mereka yang membutuhkan.",
+ "Saya bersedia menjadi relawan jika dibutuhkan.",
+ "Saya peduli pada kondisi lingkungan di sekitar saya.",
+ "Saya memberi tempat duduk kepada yang lebih membutuhkan.",
+ "Kesejahteraan bersama lebih penting dari keuntungan pribadi.",
+ // Slide 5 – Pengendalian diri
+ "Saya tetap tenang saat dikritik.",
+ "Saya berpikir dulu sebelum membalas saat marah.",
+ "Saya mampu memaafkan orang yang pernah menyakiti saya.",
+ "Saya tidak mudah merendahkan orang lain.",
+ "Saya bisa menahan diri dari komentar kasar di internet.",
+ // Slide 6 – Kerja sama
+ "Saya senang bekerja dalam tim.",
+ "Saya memberi pujian ketika orang lain berhasil.",
+ "Saya mau mengalah demi kebaikan kelompok.",
+ "Saya terbuka terhadap pendapat yang berbeda.",
+ "Saya membantu rekan tanpa mengharap imbalan.",
+ // Slide 7 – Nilai & makna
+ "Hidup menjadi bermakna ketika bermanfaat bagi orang lain.",
+ "Saya menghargai orang tua dan orang yang lebih tua.",
+ "Saya percaya setiap orang pantas mendapat kesempatan kedua.",
+ "Saya bersyukur atas hal-hal kecil dalam hidup.",
+ "Saya merasa terhubung dengan sesama manusia.",
+ // Slide 8 – Keberanian moral
+ "Saya berani menegur perilaku salah, meski tidak populer.",
+ "Saya melaporkan ketidakadilan yang saya lihat.",
+ "Saya tetap berbuat baik meski tidak ada yang melihat.",
+ "Saya mau berkorban demi orang yang saya sayangi.",
+ "Saya ingin dunia menjadi tempat yang lebih baik."
+];
+const TITLES=["Empati","Kejujuran","Keadilan","Kepedulian Sosial","Pengendalian Diri","Kerja Sama","Nilai & Makna","Keberanian Moral"];
+const PER=5, SLIDES=8, TOTAL=40;
+const ans = Array(TOTAL).fill(null);
+let slide=0, t0=0;
+
+const $=id=>document.getElementById(id);
+
+// ---- progress curve: cepat di awal, makin lambat di akhir ----
+function shownPct(){
+  const done = ans.filter(a=>a!==null).length;
+  const p = done/TOTAL;
+  if(p>=1) return 100;
+  return Math.min(99, Math.round(100*(1-Math.pow(1-p,3.2))*10)/10);
+}
+function renderProgress(){
+  const pct=shownPct();
+  $('fill').style.width=pct+'%';
+  $('pPct').textContent=(pct%1?pct.toFixed(1):pct)+'%';
+  const left = Math.max(1, Math.round((TOTAL-ans.filter(a=>a!==null).length)*0.03));
+  $('pLabel').textContent = pct<80 ? 'Hampir selesai! Tinggal sedikit lagi…' : 'Sedikit lagi… (sisa ±'+left+' menit)';
+  // dots per slide
+  const d=$('dots'); d.innerHTML='';
+  for(let s=0;s<SLIDES;s++){
+    const i=document.createElement('i');
+    const complete = ans.slice(s*PER,s*PER+PER).every(a=>a!==null);
+    if(complete) i.className='d'; else if(s===slide) i.className='c';
+    d.appendChild(i);
+  }
+}
+
+// ---- slide ----
+function renderSlide(){
+  $('slideLabel').textContent=`Slide ${slide+1} dari ${SLIDES}`;
+  $('slideTitle').textContent=TITLES[slide];
+  const wrap=$('qs'); wrap.innerHTML='';
+  for(let k=0;k<PER;k++){
+    const idx=slide*PER+k;
+    const q=document.createElement('div'); q.className='q';
+    q.innerHTML=`<div class="t">${idx+1}. ${Q[idx]}</div>
+      <div class="scale"><span class="end">Setuju</span><div class="opts"></div><span class="end">Tidak setuju</span></div>`;
+    const opts=q.querySelector('.opts');
+    for(let v=0;v<5;v++){
+      const b=document.createElement('div');
+      b.className='box'+(ans[idx]===v?' on':''); b.textContent='✓';
+      b.setAttribute('role','checkbox'); b.tabIndex=0;
+      b.onclick=()=>{ans[idx]=v;[...opts.children].forEach((c,j)=>c.classList.toggle('on',j===v));update();};
+      b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();b.click();}};
+      opts.appendChild(b);
+    }
+    wrap.appendChild(q);
+  }
+  $('next').textContent = slide===SLIDES-1 ? 'Lihat Hasil 🎁' : 'Lanjut →';
+  update();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function update(){
+  const answered=ans.slice(slide*PER,slide*PER+PER).filter(a=>a!==null).length;
+  $('next').disabled = answered<PER;
+  $('hint').textContent = answered<PER ? `Jawab ${PER-answered} pertanyaan lagi untuk lanjut` : 'Bagus! Lanjutkan 👍';
+  renderProgress();
+}
+
+$('start').onclick=()=>{
+  $('intro').classList.add('hidden'); $('survey').classList.remove('hidden');
+  $('pbar').style.display='block'; t0=Date.now(); renderSlide(); startToasts();
+};
+$('next').onclick=()=>{
+  if(slide<SLIDES-1){slide++;renderSlide();}
+  else finish();
+};
+
+// ---- fake loading ----
+function finish(){
+  $('survey').classList.add('hidden'); $('pbar').style.display='none';
+  $('loading').classList.remove('hidden'); window.scrollTo(0,0);
+  const msgs=[["Menganalisis jawabanmu…","Mohon jangan tutup halaman ini"],
+              ["Menghitung skor empati…","Hampir selesai"],
+              ["Menyusun laporan 12 halaman…","Sedikit lagi!"]];
+  let i=0; const iv=setInterval(()=>{i++; if(i<msgs.length){$('loadTxt').textContent=msgs[i][0];$('loadSub').textContent=msgs[i][1];}},1400);
+  setTimeout(()=>{clearInterval(iv);$('loading').classList.add('hidden');$('result').classList.remove('hidden');startTimer();},4500);
+}
+
+// ---- countdown (palsu, reset kalau habis) ----
+function startTimer(){
+  let s=599;
+  setInterval(()=>{ s = s<=0 ? 599 : s-1;
+    $('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); },1000);
+}
+
+// ---- toast bukti sosial palsu ----
+function startToasts(){
+  const names=["Rina dari Bandung","Budi dari Surabaya","Sari dari Medan","Agus dari Jakarta","Dewi dari Yogyakarta"];
+  const acts=["baru saja membuka hasilnya 🔓","mendapat skor 91%","baru menyelesaikan tes"];
+  setInterval(()=>{
+    const t=$('toast');
+    t.textContent=names[Math.random()*names.length|0]+' '+acts[Math.random()*acts.length|0];
+    t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3500);
+  },9000);
+}
+setInterval(()=>{const c=$('count');if(c)c.textContent=(48213+Math.floor(Math.random()*400)).toLocaleString('id-ID');},3000);
+
+// ---- paywall (simulasi) ----
+$('payBtn').onclick=()=>$('payModal').classList.add('show');
+$('closePay').onclick=()=>$('payModal').classList.remove('show');
+$('decline').onclick=()=>{
+  if(confirm('Yakin? Hasil tes dan seluruh jawabanmu akan hilang selamanya. 😢')) showDebrief(); else $('payModal').classList.add('show');
+};
+$('confirmPay').onclick=()=>{$('payModal').classList.remove('show');showDebrief();};
+function showDebrief(){
+  const sec=Math.round((Date.now()-t0)/1000);
+  $('elapsed').textContent=Math.floor(sec/60)+' menit '+(sec%60)+' detik';
+  $('debrief').classList.add('show');
+}
+</script>
+</body>
+</html>
